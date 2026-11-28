@@ -17,10 +17,11 @@ export type Mood = 'idle' | 'aiming' | 'thinking' | 'reaching' | 'pulling' | 'ha
 export type Gesture = 'yawn' | 'fidget' | 'catch';
 
 /**
- * Longue attente : debout, assis (on s'ennuie), endormi (allongé, les « z » montent),
- * et les deux façons de se relever (d'une chaise de fortune, ou d'un somme).
+ * Longue attente : debout, assis (il pique du nez), endormi (allongé, les « z » montent),
+ * et les façons de se relever : en douceur quand on est assis, en s'étirant après un somme,
+ * ou en sursaut quand le bruit des bâtonnets le réveille.
  */
-export type Rest = 'awake' | 'sitting' | 'asleep' | 'rising' | 'waking';
+export type Rest = 'awake' | 'sitting' | 'asleep' | 'rising' | 'waking' | 'startled';
 
 interface CharacterProps {
   avatar: AvatarId;
@@ -224,8 +225,10 @@ export const Character = ({
             </g>
           ) : rest === 'asleep' ? (
             <ellipse className={styles.mouth} cx="83" cy="120" rx="4.4" ry="3.8" />
+          ) : rest === 'startled' ? (
+            <ellipse className={styles.mouth} cx="82" cy="121" rx="5" ry="6.2" />
           ) : rest === 'sitting' ? (
-            <path className={styles.mouth} d="M72 118.6 Q82 120.6 92.4 118.2 Q82 122.4 72 118.6 Z" />
+            <path className={styles.mouth} d="M76.5 117.4 Q83 115.6 89.6 117.6 Q87.8 122.8 82.8 122.8 Q77.8 122.4 76.5 117.4 Z" />
           ) : (
             <Mouth mood={mood} />
           )}
@@ -244,6 +247,13 @@ export const Character = ({
         </g>
         </g>
         </g>
+        {rest === 'startled' && (
+          <g className={styles.alarm} aria-hidden="true">
+            <g>
+              <text x="20" y="74" fontSize="30">!</text>
+            </g>
+          </g>
+        )}
         {rest === 'asleep' && (
           <g className={styles.zzz} aria-hidden="true">
             <g>
@@ -270,20 +280,30 @@ export const Character = ({
 };
 
 /**
- * Paupières en papier, de la couleur du corps, découpées à la forme de l'œil :
- * mi-closes quand on s'ennuie assis, fermées quand on dort (avec le trait des cils).
+ * Paupières en papier, de la couleur du corps, découpées à la forme de l'œil.
+ * Assis, elles sont lourdes et bombées, et tombent vers l'extérieur de l'œil : l'air endormi
+ * (des paupières plates, ou basses côté nez, donneraient l'air blasé ou fâché).
+ * Endormi, elles sont fermées, avec le trait des cils en sourire.
  */
+const DROWSY_LEFT = 'M44 92.5 Q60 103 84 86.5';
+const DROWSY_RIGHT = 'M118 92.5 Q102 103 78 86.5';
+
 const Lids = ({ clip }: { clip: string }) => (
   <g className={styles.lids}>
     <g clipPath={`url(#${clip}-l)`}>
-      <path className={styles.lidHalf} d="M46 70 H82 V91.4 Q64 96.8 46 91.4 Z" />
+      <g className={styles.drowsy}>
+        <path className={styles.lidHalf} d={`M44 64 H84 V86.5 Q60 103 44 92.5 Z`} />
+        <path className={styles.lash} d={DROWSY_LEFT} />
+      </g>
       <rect className={styles.lidShut} x="46" y="70" width="36" height="44" />
     </g>
     <g clipPath={`url(#${clip}-r)`}>
-      <path className={styles.lidHalf} d="M80 70 H116 V91.4 Q98 96.8 80 91.4 Z" />
+      <g className={styles.drowsy}>
+        <path className={styles.lidHalf} d={`M118 64 H78 V86.5 Q102 103 118 92.5 Z`} />
+        <path className={styles.lash} d={DROWSY_RIGHT} />
+      </g>
       <rect className={styles.lidShut} x="80" y="70" width="36" height="44" />
     </g>
-    <path className={cx(styles.lash, styles.lashHalf)} d="M51.5 92.6 Q64 96.2 76.5 92.6 M85.5 92.6 Q98 96.2 110.5 92.6" />
     <path className={cx(styles.lash, styles.lashShut)} d="M53 94 Q64 101.5 75 94 M87 94 Q98 101.5 109 94" />
   </g>
 );

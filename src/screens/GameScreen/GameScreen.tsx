@@ -66,13 +66,16 @@ export const GameScreen = ({
   const reducedMotion = usePrefersReducedMotion();
   // Coup choisi pendant que le personnage se relève : il le joue dès qu'il est debout.
   const [queued, setQueued] = useState(0);
-  const { gestures: idleGestures, rests } = useIdleChoreography(
-    canHumanPlay && preview === 0 && queued === 0,
-    game.current,
-    [players[0].avatar, players[1].avatar],
+  const idle = useIdleChoreography({
+    active: canHumanPlay && preview === 0 && queued === 0,
+    actor: game.current,
+    avatars: [players[0].avatar, players[1].avatar],
     reducedMotion,
-  );
-  const currentRest = rests[game.current];
+    move: pending ? { mover: pending.player, stage: pending.stage } : null,
+  });
+  // En fin de manche, tout le monde est debout pour fêter ou bouder.
+  const restFor = (id: PlayerId): Rest => (game.winner !== null ? 'awake' : idle.rests[id]);
+  const currentRest = restFor(game.current);
 
   const play = useCallback(
     (count: number) => {
@@ -181,13 +184,15 @@ export const GameScreen = ({
   }, []);
 
   const gestureFor = (id: PlayerId): Gesture | null =>
-    idleGestures[id] ?? (catcher === id ? 'catch' : null);
+    idle.gestures[id] ?? (catcher === id ? 'catch' : null);
 
   // L'autre suit des yeux celui qui joue ou réfléchit.
   const lookAtFor = (id: PlayerId): 'left' | 'right' | null => {
     if (winner !== null) return null;
     const actor = pending ? pending.player : isAiThinking ? game.current : null;
-    if (actor === null || actor === id) return null;
+    // Personne ne joue : il regarde peut-être son voisin qui dort encore.
+    if (actor === null) return idle.looks[id];
+    if (actor === id) return null;
     return actor === 0 ? 'left' : 'right';
   };
 
@@ -227,7 +232,7 @@ export const GameScreen = ({
     // Bras tendu tant que les bâtonnets n'ont pas rejoint la main, puis ramené vers soi.
     if (pending?.player === id) return pending.stage === 'reach' || pending.stage === 'fly' ? 'reaching' : 'pulling';
     // On vise une fois debout : assis ou en train de se relever, on garde l'air endormi.
-    if (canHumanPlay && game.current === id && preview > 0 && rests[id] === 'awake') return 'aiming';
+    if (canHumanPlay && game.current === id && preview > 0 && restFor(id) === 'awake') return 'aiming';
     if (isAiThinking && game.current === id) return 'thinking';
     return 'idle';
   };
@@ -299,7 +304,7 @@ export const GameScreen = ({
             held={heldFor(id)}
             incoming={pending?.player === id && pending.stage === 'stow' ? pending.count : 0}
             gesture={gestureFor(id)}
-            rest={rests[id]}
+            rest={restFor(id)}
             lookAt={lookAtFor(id)}
             tense={tense}
           />
