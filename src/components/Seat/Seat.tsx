@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { PlayerConfig } from '../../game/types';
 import { COOL_STREAK, plural } from '../../game/rules';
-import { Character, type Gesture, type HeldInfo, type Mood } from '../Character/Character';
+import { Character, type Gesture, type HeldInfo, type Mood, type Rest } from '../Character/Character';
 import { cx } from '../../utils/cx';
 import styles from './Seat.module.css';
 
@@ -24,6 +24,8 @@ interface SeatProps {
   /** Bâtonnets en route vers la pile : leurs places y sont déjà réservées (invisibles). */
   incoming?: number;
   gesture?: Gesture | null;
+  /** Debout, assis ou endormi pendant une longue attente. */
+  rest?: Rest;
   lookAt?: 'left' | 'right' | null;
   tense?: boolean;
   className?: string;
@@ -45,6 +47,7 @@ export const Seat = ({
   held = null,
   incoming = 0,
   gesture = null,
+  rest = 'awake',
   lookAt = null,
   tense = false,
   className,
@@ -62,6 +65,7 @@ export const Seat = ({
         facing={side === 'left' ? 'right' : 'left'}
         held={held}
         gesture={gesture}
+        rest={rest}
         shades={streak >= COOL_STREAK}
         sticker={sticker}
         lookAt={lookAt}

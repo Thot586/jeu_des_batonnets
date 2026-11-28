@@ -52,7 +52,7 @@ export const SetupScreen = ({ initial, onStart }: SetupScreenProps) => {
   const [settings, setSettings] = useState<GameSettings>(initial.settings);
   const [submitted, setSubmitted] = useState(false);
   // Si on les laisse attendre, les deux portraits s'occupent puis bâillent.
-  const portraitGestures = useIdleChoreography(true, 0, [players[0].avatar, players[1].avatar]);
+  const { gestures: portraitGestures } = useIdleChoreography(true, 0, [players[0].avatar, players[1].avatar], false, false);
   // Pendant l'ouverture du rideau, les bâtonnets d'aperçu attendent avant de tomber.
   const [intro, setIntro] = useState(true);
   useEffect(() => {

@@ -16,6 +16,12 @@ export type Mood = 'idle' | 'aiming' | 'thinking' | 'reaching' | 'pulling' | 'ha
  */
 export type Gesture = 'yawn' | 'fidget' | 'catch';
 
+/**
+ * Longue attente : debout, assis (on s'ennuie), endormi (allongé, les « z » montent),
+ * et les deux façons de se relever (d'une chaise de fortune, ou d'un somme).
+ */
+export type Rest = 'awake' | 'sitting' | 'asleep' | 'rising' | 'waking';
+
 interface CharacterProps {
   avatar: AvatarId;
   mood?: Mood;
@@ -29,6 +35,8 @@ interface CharacterProps {
   held?: HeldInfo | null;
   /** Geste ponctuel en cours. */
   gesture?: Gesture | null;
+  /** Debout, assis ou endormi pendant une longue attente. */
+  rest?: Rest;
   /** Regarde vers ce côté de l'écran (l'adversaire qui joue). */
   lookAt?: 'left' | 'right' | null;
   /** Fin de partie serrée : respiration et clignements un peu plus rapides. */
@@ -88,6 +96,7 @@ export const Character = ({
   facing = 'right',
   held = null,
   gesture = null,
+  rest = 'awake',
   lookAt = null,
   tense = false,
   followPointer = true,
@@ -103,6 +112,8 @@ export const Character = ({
   const [rhythm] = useState(() => drawRhythm(personality));
   const wrapRef = useRef<HTMLDivElement>(null);
   const shadesPhase = useShadesPhase(shades);
+  const eyeClip = useId();
+  const sleepy = rest === 'sitting' || rest === 'asleep' || rest === 'waking';
 
   // Le regard suit le curseur (souris), par petites poses : 2,6 px au plus, jamais en continu.
   useEffect(() => {
@@ -144,6 +155,7 @@ export const Character = ({
         styles.wrap,
         styles[mood],
         gesture && styles[gesture],
+        rest !== 'awake' && styles[rest],
         lookAt && styles.looking,
         tense && styles.tense,
         castShadow && styles.wallShadow,
@@ -160,7 +172,19 @@ export const Character = ({
         aria-hidden={label ? undefined : true}
       >
         <path className={styles.ground} d={pieces.ground} />
+        {sleepy && (
+          <defs>
+            <clipPath id={`${eyeClip}-l`}>
+              <path d={pieces.eyeLeft} />
+            </clipPath>
+            <clipPath id={`${eyeClip}-r`}>
+              <path d={pieces.eyeRight} />
+            </clipPath>
+          </defs>
+        )}
         <g filter={sticker ? 'url(#paper-sticker)' : undefined}>
+        {/* La posture (assis, allongé) porte toute la marionnette ; elle respire et bouge à l'intérieur. */}
+        <g className={styles.posture}>
         <g className={styles.figure}>
           <g className={styles.backArm}>
             <g transform="translate(38 116) rotate(22)">
@@ -169,8 +193,8 @@ export const Character = ({
             </g>
           </g>
 
-          <path className={styles.foot} d={pieces.footLeft} />
-          <path className={cx(styles.foot, styles.footTap)} d={pieces.footRight} />
+          <path className={cx(styles.foot, styles.footLeft)} d={pieces.footLeft} />
+          <path className={cx(styles.foot, styles.footRight, styles.footTap)} d={pieces.footRight} />
           {/* Tranche du carton : la même découpe, décalée, un ton plus sombre. */}
           <path className={styles.edge} d={pieces.torso} transform="translate(1.3 1.9)" />
           <path className={styles.torso} d={pieces.torso} />
@@ -189,6 +213,7 @@ export const Character = ({
                 <circle className={styles.glint} cx="104.2" cy="90.4" r="1.9" />
               </g>
             </g>
+            {sleepy && <Lids clip={eyeClip} />}
           </g>
           <path className={styles.cheek} d={pieces.cheekLeft} />
           <path className={styles.cheek} d={pieces.cheekRight} />
@@ -197,6 +222,10 @@ export const Character = ({
               <ellipse className={styles.mouth} cx="82" cy="121" rx="8.6" ry="11" />
               <ellipse className={styles.tongue} cx="82" cy="127.5" rx="5" ry="3.2" />
             </g>
+          ) : rest === 'asleep' ? (
+            <ellipse className={styles.mouth} cx="83" cy="120" rx="4.4" ry="3.8" />
+          ) : rest === 'sitting' ? (
+            <path className={styles.mouth} d="M72 118.6 Q82 120.6 92.4 118.2 Q82 122.4 72 118.6 Z" />
           ) : (
             <Mouth mood={mood} />
           )}
@@ -214,6 +243,20 @@ export const Character = ({
           </g>
         </g>
         </g>
+        </g>
+        {rest === 'asleep' && (
+          <g className={styles.zzz} aria-hidden="true">
+            <g>
+              <text x="38" y="82" fontSize="15">z</text>
+            </g>
+            <g>
+              <text x="24" y="60" fontSize="19">z</text>
+            </g>
+            <g>
+              <text x="6" y="34" fontSize="25">Z</text>
+            </g>
+          </g>
+        )}
       </svg>
       {mood === 'thinking' && (
         <span className={cx(styles.bubble, facing === 'left' && styles.bubbleLeft)} aria-hidden="true">
@@ -225,6 +268,25 @@ export const Character = ({
     </div>
   );
 };
+
+/**
+ * Paupières en papier, de la couleur du corps, découpées à la forme de l'œil :
+ * mi-closes quand on s'ennuie assis, fermées quand on dort (avec le trait des cils).
+ */
+const Lids = ({ clip }: { clip: string }) => (
+  <g className={styles.lids}>
+    <g clipPath={`url(#${clip}-l)`}>
+      <path className={styles.lidHalf} d="M46 70 H82 V91.4 Q64 96.8 46 91.4 Z" />
+      <rect className={styles.lidShut} x="46" y="70" width="36" height="44" />
+    </g>
+    <g clipPath={`url(#${clip}-r)`}>
+      <path className={styles.lidHalf} d="M80 70 H116 V91.4 Q98 96.8 80 91.4 Z" />
+      <rect className={styles.lidShut} x="80" y="70" width="36" height="44" />
+    </g>
+    <path className={cx(styles.lash, styles.lashHalf)} d="M51.5 92.6 Q64 96.2 76.5 92.6 M85.5 92.6 Q98 96.2 110.5 92.6" />
+    <path className={cx(styles.lash, styles.lashShut)} d="M53 94 Q64 101.5 75 94 M87 94 Q98 101.5 109 94" />
+  </g>
+);
 
 /** Attache parisienne en laiton : le pivot visible d'un bras de marionnette. */
 const Fastener = ({ x, y }: { x: number; y: number }) => (

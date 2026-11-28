@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Gesture, HeldInfo, Mood } from '../../components/Character/Character';
+import type { Gesture, HeldInfo, Mood, Rest } from '../../components/Character/Character';
 import { Button } from '../../components/Button/Button';
 import { SoundToggle } from '../../components/SoundToggle/SoundToggle';
 import { useFeedback } from '../../feedback/FeedbackContext';
@@ -62,15 +62,45 @@ export const GameScreen = ({
   const winner = game.winner;
   const moves = game.history.length;
 
+  // Longue attente : les personnages s'assoient, puis s'endorment (voir useIdleChoreography).
+  const reducedMotion = usePrefersReducedMotion();
+  // Coup choisi pendant que le personnage se relève : il le joue dès qu'il est debout.
+  const [queued, setQueued] = useState(0);
+  const { gestures: idleGestures, rests } = useIdleChoreography(
+    canHumanPlay && preview === 0 && queued === 0,
+    game.current,
+    [players[0].avatar, players[1].avatar],
+    reducedMotion,
+  );
+  const currentRest = rests[game.current];
+
   const play = useCallback(
     (count: number) => {
-      if (!canHumanPlay) return;
+      if (!canHumanPlay || queued > 0) return;
+      // Le choix est pris en compte tout de suite (son, vibration, bâtonnets soulevés)...
       sound('tap', { pan: panFor(game.current) });
       buzz('pick', count);
-      playMove(count);
+      if (currentRest === 'awake') {
+        playMove(count);
+        return;
+      }
+      // ... mais un personnage assis ou endormi se relève d'abord, puis agit.
+      setQueued(count);
+      setPreview(count);
     },
-    [canHumanPlay, sound, buzz, playMove, game.current],
+    [canHumanPlay, queued, sound, buzz, playMove, game.current, currentRest],
   );
+
+  useEffect(() => {
+    if (queued === 0 || currentRest !== 'awake') return;
+    setQueued(0);
+    playMove(queued);
+  }, [queued, currentRest, playMove]);
+
+  // Viser un coup pendant qu'on se relève ne change plus le choix déjà fait.
+  const aim = useCallback((count: number) => {
+    if (queued === 0) setPreview(count);
+  }, [queued]);
 
   // Bruitages du décor : les bâtonnets glissent hors de la table, à la manière de celui qui les prend.
   useEffect(() => {
@@ -133,22 +163,22 @@ export const GameScreen = ({
   }, [canHumanPlay]);
 
   // Raccourcis clavier : touches 1 à 4.
+  // L'écoute reste la même toute la manche : la même touche réveille les personnages
+  // et choisit le coup, sans que le réveil ne la fasse manquer.
+  const keysRef = useRef({ available, play });
+  useLayoutEffect(() => {
+    keysRef.current = { available, play };
+  });
   useEffect(() => {
-    if (!canHumanPlay) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const count = Number(event.key);
-      if (Number.isInteger(count) && count >= 1 && count <= available) play(count);
+      const { available: max, play: choose } = keysRef.current;
+      if (Number.isInteger(count) && count >= 1 && count <= max) choose(count);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [canHumanPlay, available, play]);
-
-  // Pendant l'attente d'une personne : tic, puis bâillement (parfois contagieux).
-  const idleGestures = useIdleChoreography(canHumanPlay && preview === 0, game.current, [
-    players[0].avatar,
-    players[1].avatar,
-  ]);
+  }, []);
 
   const gestureFor = (id: PlayerId): Gesture | null =>
     idleGestures[id] ?? (catcher === id ? 'catch' : null);
@@ -167,7 +197,6 @@ export const GameScreen = ({
   // Taille des bâtonnets tenus : mesurée au moment où le personnage tend le bras, pour qu'en main
   // ils aient à l'écran la taille de ceux de la table (dans la limite de ce qu'il peut porter).
   const arenaRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = usePrefersReducedMotion();
   const [heldSize, setHeldSize] = useState<{ length: number; width: number; woodTile: number } | null>(null);
   useLayoutEffect(() => {
     if (pending?.stage !== 'reach') return;
@@ -197,7 +226,8 @@ export const GameScreen = ({
     if (winner !== null) return id === winner ? 'happy' : 'sad';
     // Bras tendu tant que les bâtonnets n'ont pas rejoint la main, puis ramené vers soi.
     if (pending?.player === id) return pending.stage === 'reach' || pending.stage === 'fly' ? 'reaching' : 'pulling';
-    if (canHumanPlay && game.current === id && preview > 0) return 'aiming';
+    // On vise une fois debout : assis ou en train de se relever, on garde l'air endormi.
+    if (canHumanPlay && game.current === id && preview > 0 && rests[id] === 'awake') return 'aiming';
     if (isAiThinking && game.current === id) return 'thinking';
     return 'idle';
   };
@@ -219,7 +249,16 @@ export const GameScreen = ({
 
   // Les boutons restent affichés (désactivés) pendant le tour de l'ordinateur : l'écran ne saute pas.
   const hasHuman = players.some((player) => player.kind === 'human');
-  const status = describeStatus({ pending, isAiThinking, winner, available, players, current: game.current });
+  const status = describeStatus({
+    pending,
+    isAiThinking,
+    winner,
+    available,
+    players,
+    current: game.current,
+    queued,
+    rest: currentRest,
+  });
 
   return (
     <main className={styles.screen}>
@@ -260,6 +299,7 @@ export const GameScreen = ({
             held={heldFor(id)}
             incoming={pending?.player === id && pending.stage === 'stow' ? pending.count : 0}
             gesture={gestureFor(id)}
+            rest={rests[id]}
             lookAt={lookAtFor(id)}
             tense={tense}
           />
@@ -286,7 +326,7 @@ export const GameScreen = ({
               }
               preview={preview}
               maxPick={available}
-              onPreview={setPreview}
+              onPreview={aim}
               onPick={play}
             />}
             {game.remaining === 0 && (
@@ -311,7 +351,7 @@ export const GameScreen = ({
                   maxTake={settings.maxTake}
                   available={available}
                   onPick={play}
-                  onPreview={setPreview}
+                  onPreview={aim}
                 />
                 <p className={styles.hint}>
                   Touches {formatChoices(Math.min(settings.maxTake, Math.max(game.remaining, 1)))} du clavier, ou clic sur les bâtonnets de ton côté.
@@ -356,11 +396,26 @@ interface StatusInput {
   available: number;
   players: MatchConfig['players'];
   current: PlayerId;
+  queued: number;
+  rest: Rest;
 }
 
-const describeStatus = ({ pending, isAiThinking, winner, available, players, current }: StatusInput): string => {
+const describeStatus = ({
+  pending,
+  isAiThinking,
+  winner,
+  available,
+  players,
+  current,
+  queued,
+  rest,
+}: StatusInput): string => {
   if (winner !== null) return `${players[winner].name} remporte la manche.`;
   if (pending) return `${players[pending.player].name} prend ${plural(pending.count, 'bâtonnet')}.`;
+  if (queued > 0) {
+    const gettingUp = rest === 'waking' ? 'se réveille' : 'se relève';
+    return `${players[current].name} ${gettingUp} et prend ${plural(queued, 'bâtonnet')}.`;
+  }
   if (isAiThinking) return `${players[current].name} réfléchit…`;
   if (available === 1) return `À toi, ${players[current].name}. Il ne reste qu'un bâtonnet : il est pour toi.`;
   return `À toi, ${players[current].name}. Prends ${formatChoices(available)} bâtonnets.`;
