@@ -35,7 +35,8 @@
 }
 
 .pill {
-  display: block;
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   min-height: 2.75rem;
@@ -46,18 +47,34 @@
   line-height: 1.2;
   cursor: pointer;
   white-space: nowrap;
-  transition-property: background-color, color, rotate, translate, scale;
+  /*
+   * Seule la pose bouge. Le fond et l'encre changent d'un coup :
+   * en fondu, ils passaient par un blanc où le texte disparaissait.
+   */
+  transition-property: rotate, translate, scale;
   transition-duration: var(--dur-ui);
   transition-timing-function: var(--ease-ui);
 }
 
+/* Voile de survol, révélé par son opacité, sur les options non choisies seulement */
+.pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 0.45);
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease-ui);
+}
+
 @media (hover: hover) {
-  .option:hover .pill {
-    background-color: rgb(255 255 255 / 0.45);
+  .option:hover input:not(:checked) + .pill::before {
+    opacity: 1;
   }
 }
 
-.option:active .pill {
+.option:active input:not(:checked) + .pill {
   scale: 0.96;
 }
 
@@ -69,6 +86,11 @@ input:checked + .pill {
   rotate: var(--tilt);
   translate: 0 -0.06rem;
   box-shadow: var(--shadow-paper);
+  cursor: default;
+}
+
+input:checked + .pill::before {
+  opacity: 0;
 }
 
 input:focus-visible + .pill {
