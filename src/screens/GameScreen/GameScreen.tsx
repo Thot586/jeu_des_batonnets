@@ -15,6 +15,7 @@ import { cx } from '../../utils/cx';
 import { Flights } from './Flights';
 import { useRound, type PendingMove } from './useRound';
 import styles from './GameScreen.module.css';
+import { FRAME } from '../../art/motion';
 
 interface GameScreenProps {
   config: MatchConfig;
@@ -129,7 +130,7 @@ export const GameScreen = ({
       const mover = last?.player;
       if (mover !== undefined) {
         setCatcher(mover);
-        window.setTimeout(() => setCatcher(null), 3 * (1000 / 12) + 20);
+        window.setTimeout(() => setCatcher(null), 3 * FRAME + 20);
       }
     }
     movesRef.current = moves;

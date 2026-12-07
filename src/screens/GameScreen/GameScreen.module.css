@@ -172,7 +172,7 @@
   font-size: var(--fs-sm);
   box-shadow: var(--shadow-paper);
   rotate: -1.5deg;
-  animation: note-in calc(var(--frame) * 4) var(--stop-back-4) both;
+  animation: note-in calc(var(--frame) * 4) var(--glide-back) both;
   animation-delay: calc(var(--frame) * 8);
 }
 
@@ -204,7 +204,7 @@
 
 .number {
   display: inline-block;
-  animation: tick calc(var(--frame) * 3) var(--stop-back-3);
+  animation: tick calc(var(--frame) * 3) var(--glide-back);
 }
 
 /* Fin de manche, pancarte fermée : rejouer depuis la table */

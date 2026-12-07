@@ -8,7 +8,7 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--c-ink-soft);
-  animation: settle calc(var(--frame) * 4) var(--stop-out-4) both;
+  animation: settle calc(var(--frame) * 4) var(--glide-out) both;
   animation-delay: var(--d);
 }
 
@@ -40,7 +40,7 @@
     0.04em 0.056em 0 var(--side),
     0.07em 0.1em 0.06em rgb(var(--c-shadow) / 0.32),
     0.12em 0.2em 0.22em rgb(var(--c-shadow) / 0.24);
-  animation: place calc(var(--frame) * 4) var(--stop-back-4) both;
+  animation: place calc(var(--frame) * 4) var(--glide-back) both;
   animation-delay: var(--d);
 }
 

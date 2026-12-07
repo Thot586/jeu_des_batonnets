@@ -8,7 +8,7 @@ chacun son tour, on tire de 1 à 3 bâtonnets, et celui qui prend le dernier a p
 - Deux joueurs sur le même écran, ou une partie contre l'ordinateur (trois niveaux : Tranquille, Malin, Expert).
 - Choix du pseudo et du personnage pour chaque joueur, mémorisés dans le navigateur.
 - Règles réglables : nombre de bâtonnets (7 à 31), prise maximale (2, 3 ou 4), dernier bâtonnet perdant ou gagnant, joueur qui commence.
-- Direction artistique « papier découpé » : un petit théâtre de papier sur du kraft, animé en stop motion (voir plus bas).
+- Direction artistique « papier découpé » : un petit théâtre de papier sur du kraft, animé en continu (voir plus bas).
 - Marionnettes de papier articulées : elles tendent le bras, tirent les bâtonnets vers elles, réfléchissent, sautent de joie ou boudent.
 - Son et vibrations : bruitages de papier synthétisés en direct, vibrations sur Android, un bouton pour tout couper.
 - Score cumulé sur plusieurs manches, avec alternance du joueur qui commence. Après 3 victoires d'affilée, le joueur met des lunettes de soleil, jusqu'à sa prochaine défaite.
@@ -92,7 +92,7 @@ Toutes les mesures sont en `rem`, et la taille de base grandit avec l'écran au-
 **Papier découpé.** Un petit théâtre de papier posé sur du kraft : aplats de gouache (tomate, safran, vert d'eau, outremer, rose), bords coupés à la main, ombres de papier superposé, grain de la fibre. Les titres et les chiffres sont en pochoir (Saira Stencil One), le texte dans une linéale ronde (Fredoka).
 
 **Deux vitesses.**
-- Le décor vit en **stop motion, à 12 images par seconde** : marionnettes, bâtonnets, rideau, pancarte de fin, confettis. Chaque mouvement suit une courbe d'accélération échantillonnée image par image, chaque image étant tenue, comme une marionnette déplacée à la main entre deux prises. Ces courbes sont des jetons CSS (`--stop-out-4`, `--stop-back-6`...) écrits avec la fonction `linear()`, dans `src/styles/tokens.css`.
+- Le décor bouge **en continu** : marionnettes, bâtonnets, rideau, pancarte de fin, confettis. Les durées se comptent en temps du décor (`--frame` en CSS, `FRAME` dans `src/art/motion.ts`, 125 ms). Les poses proches s'enchaînent sans arrêt. Une pose tenue passe à la suivante en douceur, avec les courbes `--glide-out`, `--glide-back`, `--glide-in` et `--glide-inout` de `src/styles/tokens.css`.
 - L'interface (boutons, onglets, champs) répond **immédiatement**, en douceur et sans rebond : elle se soulève au survol et s'aplatit sous le doigt.
 
 **Moments-clés.** Le rideau se lève à l'arrivée et se ferme puis se rouvre entre deux écrans ; les lettres du titre sont posées une à une ; chaque coup se joue en quatre temps (tendre le bras, attraper, tenir, ranger) ; la fin de manche descend au bout de deux ficelles et se balance.
@@ -102,7 +102,7 @@ Toutes les mesures sont en `rem`, et la taille de base grandit avec l'écran au-
 - au milieu, la scène : un bloc de carton épais (on voit sa tranche), posé sur une feuille safran ;
 - devant, sur les grands écrans, deux draperies retenues par une embrasse.
 
-Chaque plan pose une ombre floue sur celui de derrière. Les découpes ont une vraie épaisseur : leur ombre empile la tranche du carton, une ombre de contact et une ombre ambiante, et les lettres du titre ont leur tranche d'un ton plus sombre. Les marionnettes ont un liseré d'épaisseur et projettent leur ombre sur le mur. À la souris, la caméra bouge un peu (parallaxe à 12 images par seconde) : le fond suit le curseur, les draperies partent dans l'autre sens, la scène reste immobile pour ne jamais gêner le jeu. Aucune parallaxe au doigt ni en mouvement réduit.
+Chaque plan pose une ombre floue sur celui de derrière. Les découpes ont une vraie épaisseur : leur ombre empile la tranche du carton, une ombre de contact et une ombre ambiante, et les lettres du titre ont leur tranche d'un ton plus sombre. Les marionnettes ont un liseré d'épaisseur et projettent leur ombre sur le mur. À la souris, la caméra bouge un peu (parallaxe suivie à chaque image affichée) : le fond suit le curseur, les draperies partent dans l'autre sens, la scène reste immobile pour ne jamais gêner le jeu. Aucune parallaxe au doigt ni en mouvement réduit.
 
 **Vraies matières.** Chaque surface a la matière qu'elle aurait dans un vrai théâtre de papier :
 - le mur du fond est en **papier kraft recyclé**, avec ses fibres et ses petits éclats (scan ambientCG) ;

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { Gesture, Rest } from '../components/Character/Character';
 import { getPersonality } from '../game/personalities';
 import type { AvatarId, PlayerId } from '../game/types';
+import { FRAME } from '../art/motion';
 
-const FRAME = 1000 / 12;
 /** Durée du tic (tous les tics tiennent en 16 images). */
 const FIDGET_MS = 16 * FRAME;
 /** Se relever d'une position assise : 4 images. Se réveiller et se relever : 9. Sursauter et se relever : 10. */

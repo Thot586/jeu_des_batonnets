@@ -37,8 +37,8 @@
   opacity: 0;
   scale: 0.5;
   transition:
-    opacity calc(var(--frame) * 3) steps(3, end),
-    scale calc(var(--frame) * 3) var(--stop-back-3);
+    opacity calc(var(--frame) * 3) var(--glide-out),
+    scale calc(var(--frame) * 3) var(--glide-back);
 }
 
 .active .spot {
@@ -48,7 +48,7 @@
 
 /* À son tour, le personnage fait un petit bond (4 images). */
 .active .stage {
-  animation: your-turn calc(var(--frame) * 4) steps(1, end);
+  animation: your-turn calc(var(--frame) * 4) linear;
 }
 
 .plate {
@@ -83,7 +83,7 @@
   transition:
     background-color calc(var(--frame) * 2) steps(1, end),
     color calc(var(--frame) * 2) steps(1, end),
-    rotate calc(var(--frame) * 3) var(--stop-back-3);
+    rotate calc(var(--frame) * 3) var(--glide-back);
 }
 
 .active .name {
@@ -134,7 +134,7 @@
   background-size: auto, auto, auto, 6rem 6rem, auto;
   box-shadow: 0.05rem 0.07rem 0 rgb(var(--c-shadow) / 0.35);
   rotate: calc((var(--n, 0) - 1) * 3deg);
-  animation: land calc(var(--frame) * 4) var(--stop-back-4) backwards;
+  animation: land calc(var(--frame) * 4) var(--glide-back) backwards;
 }
 
 /* Place réservée pour un bâtonnet en route : il y atterrit, puis la place s'affiche. */

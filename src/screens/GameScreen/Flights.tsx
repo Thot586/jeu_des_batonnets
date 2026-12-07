@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { Stick } from '../../components/Stick/Stick';
 import type { PendingMove } from './useRound';
-import { FRAME } from './useRound';
+import { FRAME } from '../../art/motion';
 import styles from './Flights.module.css';
 
 /**
@@ -10,8 +10,8 @@ import styles from './Flights.module.css';
  *   exactement là où il sera dans la main tendue du personnage ; à l'arrivée, celui de la main
  *   prend le relais (même taille, même place, même angle) ;
  * - stow : depuis la main, chacun tombe dans la pile du personnage, à la place qu'il y occupera.
- * Un bâtonnet n'est jamais visible à deux endroits à la fois. Le mouvement avance par images
- * tenues, comme le reste du décor (12 images par seconde).
+ * Un bâtonnet n'est jamais visible à deux endroits à la fois. Sa trajectoire est échantillonnée
+ * finement et suivie en continu.
  */
 
 interface Flight {
@@ -74,8 +74,10 @@ const keyframesFor = (flight: Flight): Keyframe[] => {
   const b = pose(flight.to, flight.width, flight.height);
   const angleTo = shortestAngle(a.angle, b.angle);
   const distance = Math.hypot(b.x - a.x, b.y - a.y);
-  return Array.from({ length: flight.frames + 1 }, (_, step) => {
-    const t = step / flight.frames;
+  // Trajectoire échantillonnée finement : le navigateur la suit en ligne droite entre 2 points.
+  const samples = flight.frames * 8;
+  return Array.from({ length: samples + 1 }, (_, step) => {
+    const t = step / samples;
     let x: number;
     let y: number;
     if (flight.kind === 'fly') {
@@ -92,7 +94,7 @@ const keyframesFor = (flight: Flight): Keyframe[] => {
     const scale = lerp(a.scale, b.scale, flight.kind === 'fly' ? t : t * t);
     return {
       transform: `translate(${x}px, ${y}px) rotate(${angle}rad) scale(${scale}) translate(${-flight.width / 2}px, ${-flight.height / 2}px)`,
-      easing: 'steps(1, end)',
+      easing: 'linear',
     };
   });
 };

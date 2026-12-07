@@ -8,8 +8,8 @@ import { Button } from '../Button/Button';
 import { Character } from '../Character/Character';
 import { Confetti } from '../Confetti/Confetti';
 import styles from './ResultDialog.module.css';
+import { FRAME } from '../../art/motion';
 
-const FRAME = 1000 / 12;
 /** La pancarte met 2 + 14 images à descendre et à s'arrêter. */
 const SETTLE_MS = 16 * FRAME;
 /** Elle remonte en 4 images quand on la ferme. */

@@ -7,6 +7,7 @@ import type { AvatarId } from '../../game/types';
 import { cx } from '../../utils/cx';
 import woodTexture from '../../assets/textures/wood.webp';
 import styles from './Character.module.css';
+import { FRAME } from '../../art/motion';
 
 export type Mood = 'idle' | 'aiming' | 'thinking' | 'reaching' | 'pulling' | 'happy' | 'sad';
 
@@ -358,14 +359,13 @@ const useShadesPhase = (shades: boolean): ShadesPhase => {
   useEffect(() => {
     if (previous.current === shades) return;
     previous.current = shades;
-    const frame = 1000 / 12;
     if (shades) {
       setPhase('arriving');
-      const id = window.setTimeout(() => setPhase('on'), 6 * frame);
+      const id = window.setTimeout(() => setPhase('on'), 6 * FRAME);
       return () => window.clearTimeout(id);
     }
     setPhase((current) => (current === 'off' ? 'off' : 'leaving'));
-    const id = window.setTimeout(() => setPhase('off'), 9 * frame);
+    const id = window.setTimeout(() => setPhase('off'), 9 * FRAME);
     return () => window.clearTimeout(id);
   }, [shades]);
 

@@ -2,7 +2,7 @@
  * Direction artistique : « papier découpé ».
  * Un petit théâtre de papier posé sur du kraft. Tout est découpe : aplats de gouache,
  * bords coupés à la main, ombres de papier superposé, grain de la fibre.
- * Le décor vit en stop motion (12 images par seconde) ; l'interface, elle, répond tout de suite.
+ * Le décor bouge en continu, sans à-coup ; l'interface, elle, répond tout de suite.
  */
 :root {
   /* Papiers */
@@ -125,51 +125,18 @@
   --ease-spring: var(--ease-out);
   --dur-ui: 150ms;
 
-  /* Théâtre : une image = 1/12 s */
-  --frame: 83.333ms;
-
   /*
-   * Courbes « stop motion » : la courbe d'accélération est échantillonnée à 12 images/s
-   * et chaque image est tenue, comme une marionnette déplacée à la main entre deux prises.
-   * Repli : simples marches régulières.
+   * Théâtre : la durée d'un temps du décor. Les mouvements se comptent en temps
+   * (« 4 temps » = 0,5 s) et glissent en continu d'une pose à la suivante.
+   * Même valeur que FRAME dans src/art/motion.ts.
    */
-  --stop-out-3: steps(3, end);
-  --stop-out-4: steps(4, end);
-  --stop-out-6: steps(6, end);
-  --stop-out-8: steps(8, end);
-  --stop-back-3: steps(3, end);
-  --stop-back-4: steps(4, end);
-  --stop-back-6: steps(6, end);
-  --stop-back-8: steps(8, end);
-  --stop-in-3: steps(3, end);
-  --stop-in-4: steps(4, end);
-  --stop-in-6: steps(6, end);
-  --stop-in-8: steps(8, end);
-  --stop-inout-3: steps(3, end);
-  --stop-inout-4: steps(4, end);
-  --stop-inout-6: steps(6, end);
-  --stop-inout-8: steps(8, end);
-}
+  --frame: 125ms;
 
-@supports (animation-timing-function: linear(0, 1)) {
-  :root {
-    --stop-out-3: linear(0.704 0% 33.33%, 0.963 33.33% 66.67%, 1.0 66.67% 100%);
-    --stop-out-4: linear(0.578 0% 25%, 0.875 25% 50%, 0.984 50% 75%, 1.0 75% 100%);
-    --stop-out-6: linear(0.421 0% 16.67%, 0.704 16.67% 33.33%, 0.875 33.33% 50%, 0.963 50% 66.67%, 0.995 66.67% 83.33%, 1.0 83.33% 100%);
-    --stop-out-8: linear(0.33 0% 12.5%, 0.578 12.5% 25%, 0.756 25% 37.5%, 0.875 37.5% 50%, 0.947 50% 62.5%, 0.984 62.5% 75%, 0.998 75% 87.5%, 1.0 87.5% 100%);
-    --stop-back-3: linear(0.926 0% 33.33%, 1.074 33.33% 66.67%, 1.0 66.67% 100%);
-    --stop-back-4: linear(0.789 0% 25%, 1.062 25% 50%, 1.055 50% 75%, 1.0 75% 100%);
-    --stop-back-6: linear(0.595 0% 16.67%, 0.926 16.67% 33.33%, 1.062 33.33% 50%, 1.074 50% 66.67%, 1.03 66.67% 83.33%, 1.0 83.33% 100%);
-    --stop-back-8: linear(0.474 0% 12.5%, 0.789 12.5% 25%, 0.976 25% 37.5%, 1.062 37.5% 50%, 1.079 50% 62.5%, 1.055 62.5% 75%, 1.019 75% 87.5%, 1.0 87.5% 100%);
-    --stop-in-3: linear(0.037 0% 33.33%, 0.296 33.33% 66.67%, 1.0 66.67% 100%);
-    --stop-in-4: linear(0.016 0% 25%, 0.125 25% 50%, 0.422 50% 75%, 1.0 75% 100%);
-    --stop-in-6: linear(0.005 0% 16.67%, 0.037 16.67% 33.33%, 0.125 33.33% 50%, 0.296 50% 66.67%, 0.579 66.67% 83.33%, 1.0 83.33% 100%);
-    --stop-in-8: linear(0.002 0% 12.5%, 0.016 12.5% 25%, 0.053 25% 37.5%, 0.125 37.5% 50%, 0.244 50% 62.5%, 0.422 62.5% 75%, 0.67 75% 87.5%, 1.0 87.5% 100%);
-    --stop-inout-3: linear(0.148 0% 33.33%, 0.852 33.33% 66.67%, 1.0 66.67% 100%);
-    --stop-inout-4: linear(0.062 0% 25%, 0.5 25% 50%, 0.938 50% 75%, 1.0 75% 100%);
-    --stop-inout-6: linear(0.019 0% 16.67%, 0.148 16.67% 33.33%, 0.5 33.33% 50%, 0.852 50% 66.67%, 0.981 66.67% 83.33%, 1.0 83.33% 100%);
-    --stop-inout-8: linear(0.008 0% 12.5%, 0.062 12.5% 25%, 0.211 25% 37.5%, 0.5 37.5% 50%, 0.789 50% 62.5%, 0.938 62.5% 75%, 0.992 75% 87.5%, 1.0 87.5% 100%);
-  }
+  /* Courbes du décor : départ et arrivée en douceur, aucun saut d'image. */
+  --glide-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --glide-back: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --glide-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --glide-inout: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Tablette et au-delà : plus d'air */

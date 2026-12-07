@@ -36,8 +36,6 @@ export const Confetti = ({ side = 'center' }: ConfettiProps) => {
           '--x': `${startX(side, random())}%`,
           '--delay': `${random() * 0.7}s`,
           '--duration': `${duration}s`,
-          // 4 intervalles d'images-clés : 3 images par intervalle et par seconde = 12 images/s.
-          '--frames': Math.max(1, Math.round(duration * 3)),
           '--spin': `${(random() < 0.5 ? -1 : 1) * (360 + random() * 540)}deg`,
           '--drift': `${(random() - 0.5) * 10 + lean}rem`,
           '--paper': PAPERS[i % PAPERS.length],

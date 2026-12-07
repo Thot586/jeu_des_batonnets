@@ -1,6 +1,5 @@
 /*
- * Bâtonnet de carton. Le décor est en stop motion : entrée, soulèvement et envol
- * avancent par images tenues (courbes --stop-*).
+ * Bâtonnet de carton. Entrée, soulèvement et envol glissent en continu (courbes --glide-*).
  * L'ombre s'allonge quand le bâtonnet se soulève : c'est elle qui dit « il quitte la table ».
  */
 .stick {
@@ -10,8 +9,8 @@
   height: var(--stick-h, 8rem);
   rotate: var(--tilt);
   transform-origin: 50% 100%;
-  transition: transform calc(var(--frame) * 3) var(--stop-out-3);
-  animation: drop calc(var(--frame) * 6) var(--stop-back-6) backwards;
+  transition: transform calc(var(--frame) * 3) var(--glide-out);
+  animation: drop calc(var(--frame) * 6) var(--glide-back) backwards;
   animation-delay: calc(var(--drop-delay, 0ms) + var(--i) * 26ms);
 }
 
@@ -29,8 +28,8 @@
   transform: translate(0.06rem, 0.09rem);
   filter: blur(0.025rem) drop-shadow(0.2rem 0.32rem 0.2rem rgb(var(--c-shadow) / 0.75));
   transition:
-    transform calc(var(--frame) * 3) var(--stop-out-3),
-    opacity calc(var(--frame) * 3) steps(3, end);
+    transform calc(var(--frame) * 3) var(--glide-out),
+    opacity calc(var(--frame) * 3) var(--glide-out);
 }
 
 .ghost .strip,
@@ -111,7 +110,7 @@
 
 .grabbed {
   transform: translateY(-1.9rem) rotate(calc(var(--dir) * -10deg));
-  animation: tug calc(var(--frame) * 2) steps(1, end) infinite;
+  animation: tug calc(var(--frame) * 2) linear infinite;
 }
 
 .grabbed .ghost {

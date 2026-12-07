@@ -1,6 +1,6 @@
 /*
  * Rideau de papier : des bandes tomate de deux tons, posées côte à côte comme des plis.
- * Il glisse en 8 images (2/3 de seconde) avec une courbe stop motion.
+ * Il glisse en 8 temps (1 seconde), départ et arrivée en douceur.
  */
 .curtain {
   position: fixed;
@@ -32,7 +32,7 @@
       #b02f1d 4.1rem 4.3rem
     );
   background-size: 11.25rem 11.25rem, auto, auto;
-  transition: transform calc(var(--frame) * 8) var(--stop-inout-8);
+  transition: transform calc(var(--frame) * 8) var(--glide-inout);
 }
 
 .left {
@@ -66,7 +66,7 @@
     linear-gradient(#000, #000) top / 100% calc(100% - 1.55rem) no-repeat;
   transform: translateY(-105%);
   filter: drop-shadow(0 0.3rem 0.3rem rgb(var(--c-shadow) / 0.4));
-  transition: transform calc(var(--frame) * 4) var(--stop-out-4);
+  transition: transform calc(var(--frame) * 4) var(--glide-out);
 }
 
 .closed .valance {

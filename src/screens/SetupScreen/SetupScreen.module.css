@@ -25,7 +25,7 @@
   font-size: var(--fs-md);
   font-weight: 500;
   color: var(--c-ink-soft);
-  animation: settle calc(var(--frame) * 4) var(--stop-out-4) both;
+  animation: settle calc(var(--frame) * 4) var(--glide-out) both;
   animation-delay: calc(750ms + var(--frame) * 20);
 }
 
@@ -113,7 +113,7 @@
 }
 
 .portraitFigure {
-  animation: arrive calc(var(--frame) * 4) var(--stop-back-4);
+  animation: arrive calc(var(--frame) * 4) var(--glide-back);
 }
 
 .cardTitle {

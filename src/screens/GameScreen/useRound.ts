@@ -5,6 +5,7 @@ import { applyMove, createGame, isLegalMove } from '../../game/rules';
 import type { MatchConfig, PlayerId } from '../../game/types';
 import { usePageVisible } from '../../hooks/usePageVisible';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { FRAME } from '../../art/motion';
 
 /**
  * Les étapes d'un coup, dans l'ordre, pour que le trajet des bâtonnets soit vraisemblable :
@@ -32,9 +33,8 @@ export interface Timing {
   result: number;
 }
 
-// Durées calées sur le stop motion : 1 image = 1/12 s.
-// Vol : 5 images ; bras ramené : 4 images de geste + 1 tenue ; rangement : 4 images.
-export const FRAME = 1000 / 12;
+// Durées comptées en temps du décor (FRAME, dans src/art/motion.ts).
+// Vol : 5 temps ; bras ramené : 4 temps de geste + 1 tenu ; rangement : 4 temps.
 const NORMAL: Timing = {
   reach: 5 * FRAME,
   fly: 5 * FRAME,

@@ -5,7 +5,7 @@
   pointer-events: none;
 }
 
-/* Chute échantillonnée à 12 images/s (steps appliqué à chacun des 4 intervalles) */
+/* Chute continue : la feuille tournoie en descendant. */
 .piece {
   position: absolute;
   top: -2.5rem;
@@ -16,7 +16,7 @@
   background-image: var(--tex-grain);
   background-size: 7.5rem 7.5rem;
   filter: drop-shadow(0.06rem 0.1rem 0 rgb(var(--c-shadow) / 0.3));
-  animation: fall var(--duration) steps(var(--frames), end) var(--delay) forwards;
+  animation: fall var(--duration) linear var(--delay) forwards;
 }
 
 .disc {

@@ -71,7 +71,7 @@
   text-align: left;
   line-height: 1.55;
   color: var(--c-ink);
-  animation: open calc(var(--frame) * 3) var(--stop-out-3);
+  animation: open calc(var(--frame) * 3) var(--glide-out);
 }
 
 .body cite {

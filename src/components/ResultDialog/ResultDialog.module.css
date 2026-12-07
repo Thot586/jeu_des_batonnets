@@ -19,7 +19,7 @@
   padding: 5rem 1rem 1.25rem;
   background: rgb(var(--c-shadow) / 0.55);
   backdrop-filter: blur(0.2rem) saturate(0.8);
-  animation: dim calc(var(--frame) * 4) steps(4, end) both;
+  animation: dim calc(var(--frame) * 4) var(--glide-out) both;
 }
 
 .dialog {
@@ -33,7 +33,7 @@
   text-align: center;
   box-shadow: var(--shadow-paper-lift), 0 2.5rem 4rem -2rem rgb(var(--c-shadow) / 0.7);
   transform-origin: 50% -40vh;
-  animation: hang calc(var(--frame) * 14) steps(1, end) both;
+  animation: hang calc(var(--frame) * 14) linear both;
   animation-delay: calc(var(--frame) * 2);
 }
 
@@ -124,7 +124,7 @@
 /* Le point s'ajoute : le chiffre est posé un peu trop fort, puis se cale (4 images). */
 .bump {
   display: inline-block;
-  animation: bump calc(var(--frame) * 4) steps(1, end) both;
+  animation: bump calc(var(--frame) * 4) linear both;
 }
 
 .score:nth-child(odd) {
@@ -190,11 +190,11 @@
 
 /* Fermeture : la salle se rallume pendant que la pancarte remonte (4 images, plus court que l'arrivée). */
 .leaving {
-  animation: undim calc(var(--frame) * 4) steps(4, end) both;
+  animation: undim calc(var(--frame) * 4) var(--glide-out) both;
 }
 
 .leaving .dialog {
-  animation: lift calc(var(--frame) * 4) steps(1, end) both;
+  animation: lift calc(var(--frame) * 4) linear both;
 }
 
 /* Seule la salle se rallume : la pancarte, elle, reste opaque (le papier ne devient pas transparent). */
@@ -238,7 +238,7 @@
   }
 }
 
-/* Chaque étape est une image tenue : la pancarte tombe, rebondit au bout des ficelles, se balance. */
+/* La pancarte tombe, rebondit au bout des ficelles, se balance. */
 @keyframes hang {
   0% {
     transform: translateY(-110vh) rotate(-5deg);
@@ -273,7 +273,13 @@
   71.43% {
     transform: rotate(-0.25deg);
   }
-  78.57%,
+  78.57% {
+    transform: none;
+  }
+  87.43% {
+    transform: none;
+    animation-timing-function: var(--glide-inout);
+  }
   100% {
     transform: none;
   }

@@ -13,10 +13,10 @@ import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { GameScreen } from './screens/GameScreen/GameScreen';
 import { SetupScreen } from './screens/SetupScreen/SetupScreen';
 import styles from './App.module.css';
+import { FRAME } from './art/motion';
 
 type Screen = 'setup' | 'game';
 
-const FRAME = 1000 / 12;
 /** Le rideau se ferme en 8 images, reste fermé 2 images, puis se rouvre. */
 const CURTAIN_CLOSE_MS = 10 * FRAME;
 const CURTAIN_HOLD_MS = 2 * FRAME;
