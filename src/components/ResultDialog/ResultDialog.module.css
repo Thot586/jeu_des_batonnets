@@ -90,7 +90,7 @@
   background: var(--tex-grain), var(--c-saffron);
   background-size: 11.25rem 11.25rem, auto;
   color: var(--c-ink);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-lecture);
   font-weight: 600;
   rotate: -1.5deg;
   box-shadow: var(--shadow-paper-press);

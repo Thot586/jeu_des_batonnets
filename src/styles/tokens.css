@@ -67,9 +67,12 @@
   /* Typographie : pochoir découpé pour les titres et les chiffres, linéale ronde pour le texte */
   --font: 'Fredoka', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Saira Stencil One', 'Fredoka', ui-sans-serif, system-ui, sans-serif;
-  --fs-xs: 0.8125rem;
-  --fs-sm: 0.9375rem;
-  --fs-md: 1.0625rem;
+  /* 16 px au moins pour les étiquettes, 19 px (--fs-md) pour ce qui se lit. */
+  --fs-xs: 1rem;
+  --fs-sm: 1.0625rem;
+  --fs-md: 1.1875rem;
+  /* Ce qui se lit et s'imprimait plus petit. */
+  --fs-lecture: var(--fs-md);
   --fs-lg: 1.3125rem;
   --fs-xl: 1.75rem;
   --fs-display: clamp(3.25rem, 15vw, 7.5rem);
@@ -137,6 +140,16 @@
   --glide-back: cubic-bezier(0.34, 1.3, 0.64, 1);
   --glide-in: cubic-bezier(0.5, 0, 0.75, 0);
   --glide-inout: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* L'impression garde ses tailles d'avant. */
+@media print {
+  :root {
+    --fs-xs: 0.8125rem;
+    --fs-sm: 0.9375rem;
+    --fs-md: 1.0625rem;
+    --fs-lecture: 0.9375rem;
+  }
 }
 
 /* Tablette et au-delà : plus d'air */

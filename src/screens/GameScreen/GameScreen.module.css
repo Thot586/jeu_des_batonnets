@@ -41,7 +41,7 @@
 .rule {
   order: 3;
   flex-basis: 100%;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-lecture);
   font-weight: 600;
   color: var(--c-ink-soft);
 }
@@ -149,7 +149,7 @@
   align-items: baseline;
   gap: 0.4em;
   padding-inline: 0.75rem;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-lecture);
   font-weight: 600;
   color: rgb(255 248 238 / 0.78);
 }
@@ -169,7 +169,7 @@
   background-size: var(--tex-card-size);
   color: var(--c-ink);
   text-align: center;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-lecture);
   box-shadow: var(--shadow-paper);
   rotate: -1.5deg;
   animation: note-in calc(var(--frame) * 4) var(--glide-back) both;
@@ -261,19 +261,66 @@
 }
 
 @media (max-width: 23.99em) {
+  .table {
+    padding-block: 1.9rem 1rem;
+  }
+}
+
+/* 320 px : « Manche » et les 2 boutons restent sur la même ligne. */
+@media (max-width: 23.99em) {
+  .actions {
+    gap: 0.35rem;
+    margin-left: auto;
+  }
+
+  .actions > button:last-child {
+    padding-inline: 0.75em;
+  }
+}
+
+/*
+ * Petits téléphones tenus droits (360 x 640) : les marges se resserrent, jamais le texte,
+ * pour garder le plateau et les boutons ensemble à l'écran.
+ */
+@media (max-width: 29.99em) and (max-height: 47em) {
+  .screen {
+    gap: 0.35rem;
+    padding-block: 0.35rem 0.5rem;
+  }
+
+  .topbar {
+    row-gap: 0.1rem;
+  }
+
   .rule {
-    font-size: var(--fs-xs);
+    line-height: 1.2;
+  }
+
+  .arena {
+    row-gap: 0.25rem;
   }
 
   .table {
-    padding-block: 1.9rem 1rem;
+    gap: 0.2rem;
+    padding-block: 1.55rem 0.5rem;
+  }
+
+  .controls {
+    gap: 0.35rem;
+    padding-block: 0.8rem max(0.5rem, env(safe-area-inset-bottom));
+    mask-image: linear-gradient(to bottom, transparent, #000 0.8rem);
+  }
+
+  .status {
+    min-height: 2.6em;
+    line-height: 1.25;
   }
 }
 
 /* Les raccourcis clavier ne concernent que les écrans avec souris ou clavier. */
 .hint {
   display: none;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-lecture);
   color: var(--c-ink-soft);
   text-align: center;
 }
@@ -298,7 +345,8 @@
   .rule {
     order: 0;
     flex: 1;
-    flex-basis: auto;
+    flex-basis: 10rem;
+    line-height: 1.25;
     font-size: var(--fs-md);
   }
 
@@ -382,7 +430,9 @@
   .rule {
     order: 0;
     flex: 1;
-    flex-basis: auto;
+    /* La règle passe sur 2 lignes à côté du titre, sans prendre une rangée de plus. */
+    flex-basis: 10rem;
+    line-height: 1.2;
   }
 
   .arena {
@@ -396,9 +446,13 @@
     padding-top: 1rem;
   }
 
+  .center {
+    gap: 0.5rem;
+  }
+
   .table {
     min-height: 0;
-    padding: 1.7rem 0.75rem 1rem;
+    padding: 1.55rem 0.75rem 0.75rem;
   }
 
   .status {

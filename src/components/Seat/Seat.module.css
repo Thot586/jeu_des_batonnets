@@ -192,6 +192,12 @@
     gap: 0.25rem;
   }
 
+  /* « aucun bâtonnet » tient sur une ligne. */
+  .pile,
+  .right .pile {
+    max-width: 100%;
+  }
+
   .stage {
     width: 3.5rem;
   }
@@ -205,6 +211,20 @@
   .pile,
   .right .pile {
     justify-content: center;
+  }
+}
+
+/* Petits téléphones tenus droits : la place d'un joueur se resserre. */
+@media (max-width: 29.99em) and (max-height: 47em) {
+  .seat,
+  .right {
+    gap: 0.1rem;
+  }
+
+  .plate,
+  .right .plate {
+    gap: 0;
+    line-height: 1.25;
   }
 }
 
