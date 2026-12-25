@@ -175,7 +175,7 @@
 }
 
 .error {
-  font-size: var(--fs-sm);
+  font-size: var(--fs-lecture);
   font-weight: 600;
   color: var(--c-error);
 }

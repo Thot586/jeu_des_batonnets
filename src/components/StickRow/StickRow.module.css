@@ -36,6 +36,13 @@
   }
 }
 
+@media (max-width: 29.99em) and (max-height: 47em) {
+  .row {
+    row-gap: 0.55rem;
+    padding-top: 0.8rem;
+  }
+}
+
 /* La zone de survol et de toucher déborde du bâtonnet, sinon il serait trop fin à viser. */
 .slot {
   display: block;

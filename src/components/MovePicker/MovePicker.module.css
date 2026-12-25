@@ -62,6 +62,14 @@
   }
 }
 
+@media (max-width: 29.99em) and (max-height: 47em) {
+  .choice {
+    gap: 0.2rem;
+    min-height: 3.5rem;
+    padding-block: 0.4rem;
+  }
+}
+
 /* Ombre « soulevée », révélée par son opacité au survol (souris) ou au focus clavier */
 .choice::after {
   content: '';
@@ -146,6 +154,26 @@
     min-height: 3.5rem;
     padding: 0.6rem 1.4rem 0.6rem 1rem;
     font-size: var(--fs-md);
+  }
+}
+
+/* Téléphone à l'horizontale : icônes au-dessus du texte, les 2 à 4 choix tiennent sur une ligne. */
+@media (orientation: landscape) and (max-height: 32em) and (min-width: 36em) {
+  .picker {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 34rem;
+  }
+
+  .choice {
+    flex-direction: column;
+    gap: 0.2rem;
+    min-height: 3.5rem;
+    padding: 0.35rem 0.25rem;
+  }
+
+  .icon {
+    height: 1.2rem;
   }
 }
 

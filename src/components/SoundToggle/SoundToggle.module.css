@@ -65,6 +65,16 @@
   transition-timing-function: var(--ease-ui);
 }
 
+/* Écran étroit : l'infobulle passe à la ligne au lieu de sortir de l'écran. */
+@media (max-width: 29.99em) {
+  .tooltip {
+    width: max-content;
+    max-width: 10.5rem;
+    white-space: normal;
+    text-align: right;
+  }
+}
+
 .toggle:focus-visible .tooltip {
   opacity: 1;
   translate: 0 0;

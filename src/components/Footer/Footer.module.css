@@ -7,7 +7,7 @@
   margin: 0 auto;
   padding: 1.25rem var(--gutter) 1.5rem;
   border-top: 0.125rem dashed rgb(var(--c-shadow) / 0.3);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-lecture);
   color: var(--c-ink-soft);
   text-align: center;
 }
