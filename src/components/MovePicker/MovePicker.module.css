@@ -91,26 +91,26 @@
 }
 
 @media (hover: hover) {
-  .choice:hover:not(:disabled) {
+  .choice:hover:not([aria-disabled="true"]) {
     translate: 0 -0.12rem;
     background-color: #fff8e6;
   }
 
-  .choice:hover:not(:disabled)::after {
+  .choice:hover:not([aria-disabled="true"])::after {
     opacity: 1;
   }
 }
 
-.choice:active:not(:disabled) {
+.choice:active:not([aria-disabled="true"]) {
   scale: 0.96;
   translate: 0 0.06rem;
 }
 
-.choice:active:not(:disabled)::after {
+.choice:active:not([aria-disabled="true"])::after {
   opacity: 0;
 }
 
-.choice:disabled {
+.choice[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.45;
   box-shadow: var(--shadow-paper-press);

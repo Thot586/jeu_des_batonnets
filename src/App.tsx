@@ -57,6 +57,8 @@ const Theatre = () => {
   const reducedMotion = usePrefersReducedMotion();
   const { play } = useFeedback();
   const timers = useRef<number[]>([]);
+  const scene = useRef<HTMLDivElement>(null);
+  const previousScene = useRef({ screen, round });
 
   // Lever de rideau à l'arrivée sur la page.
   useEffect(() => {
@@ -104,9 +106,13 @@ const Theatre = () => {
     setStreaks(([left, right]) => (winner === 0 ? [left + 1, 0] : [0, right + 1]));
   }, []);
 
-  // Chaque écran s'ouvre en haut de page, quel que soit le défilement de l'écran précédent.
+  // Le nouveau titre prend le relais de la touche qui a ouvert l'écran.
   useEffect(() => {
+    const previous = previousScene.current;
+    if (previous.screen === screen && previous.round === round) return;
+    previousScene.current = { screen, round };
     window.scrollTo(0, 0);
+    scene.current?.querySelector('h1')?.focus({ preventScroll: true });
   }, [screen, round]);
 
   // Chaque nouvelle manche, on change de joueur qui commence.
@@ -114,7 +120,7 @@ const Theatre = () => {
 
   return (
     <div className={styles.app}>
-      <div key={screen} className={styles.screen}>
+      <div key={screen} ref={scene} className={styles.screen}>
         {screen === 'setup' ? (
           <SetupScreen initial={config} onStart={start} />
         ) : (

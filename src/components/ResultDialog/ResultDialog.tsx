@@ -107,6 +107,8 @@ export const ResultDialog = ({
 
   // Si le navigateur ferme malgré tout le dialogue, l'écran se met à jour aussitôt.
   const handleNativeClose = () => {
+    // L'évènement peut arriver après la réouverture du dialogue en mode strict.
+    if (dialogRef.current?.open) return;
     window.clearTimeout(leaveTimer.current);
     onClose();
   };
@@ -191,6 +193,7 @@ export const ResultDialog = ({
           >
             Modifier les joueurs et les règles
           </Button>
+          <Button variant="quiet" onClick={requestLeave}>Fermer</Button>
         </div>
       </div>
     </dialog>

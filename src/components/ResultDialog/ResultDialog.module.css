@@ -14,7 +14,7 @@
   border: 0;
   color: inherit;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   overflow-y: auto;
   padding: 5rem 1rem 1.25rem;
   background: rgb(var(--c-shadow) / 0.55);
@@ -107,7 +107,8 @@
 .score {
   display: grid;
   gap: 0.125rem;
-  min-width: 6.875rem;
+  flex: 0 1 6.875rem;
+  min-width: 0;
   padding: 0.6rem 1rem;
   border-radius: var(--r-control);
   background-color: var(--c-paper-shade);

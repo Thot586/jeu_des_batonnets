@@ -269,9 +269,9 @@ export const GameScreen = ({
   return (
     <main className={styles.screen}>
       <header className={styles.topbar}>
-        <h1 className={styles.round}>Manche {round + 1}</h1>
+        <h1 className={styles.round} tabIndex={-1}>Manche {round + 1}</h1>
         <p className={styles.rule}>
-          Prise de 1 à {settings.maxTake}, le dernier bâtonnet {settings.lastStick === 'perd' ? 'fait perdre' : 'fait gagner'}
+          Prends de 1 à {settings.maxTake} bâtonnets par tour. Prendre le dernier fait {settings.lastStick === 'perd' ? 'perdre' : 'gagner'}.
         </p>
         <div className={styles.actions}>
           <SoundToggle />
