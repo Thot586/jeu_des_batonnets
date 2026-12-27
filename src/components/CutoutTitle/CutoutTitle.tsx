@@ -18,7 +18,7 @@ interface CutoutTitleProps {
  * l'une après l'autre (deux images d'écart), puis reste légèrement de travers.
  */
 export const CutoutTitle = ({ kicker, word, delay = 0 }: CutoutTitleProps) => (
-  <h1 className={styles.title}>
+  <h1 className={styles.title} tabIndex={-1}>
     <span className="visually-hidden">
       {kicker} {word}
     </span>

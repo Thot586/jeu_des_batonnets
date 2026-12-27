@@ -25,9 +25,10 @@ export const MovePicker = ({ maxTake, available, onPick, onPreview }: MovePicker
           key={count}
           type="button"
           className={styles.choice}
-          disabled={disabled}
+          aria-disabled={disabled}
+          tabIndex={disabled ? -1 : undefined}
           aria-keyshortcuts={String(count)}
-          onClick={() => onPick(count)}
+          onClick={() => { if (!disabled) onPick(count); }}
           onMouseEnter={() => onPreview(disabled ? 0 : count)}
           onMouseLeave={() => onPreview(0)}
           onFocus={() => onPreview(disabled ? 0 : count)}
