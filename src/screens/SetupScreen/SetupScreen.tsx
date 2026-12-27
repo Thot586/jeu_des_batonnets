@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { AvatarPicker } from '../../components/AvatarPicker/AvatarPicker';
 import { Button } from '../../components/Button/Button';
 import { Character } from '../../components/Character/Character';
@@ -65,6 +66,14 @@ export const SetupScreen = ({ initial, onStart }: SetupScreenProps) => {
     return () => window.clearTimeout(id);
   }, []);
 
+  // Fenêtre étroite ou basse : les réglages s'ouvrent un groupe à la fois. Ailleurs, la feuille de style les montre tous.
+  const [open, setOpen] = useState<'0' | '1' | 'regles' | null>(null);
+  const toggle = (part: '0' | '1' | 'regles') => ({
+    'aria-expanded': open === part,
+    'aria-controls': `reglages-${part}`,
+    onClick: () => setOpen((current) => (current === part ? null : part)),
+  });
+
   const errors = validateNames(players);
   // Validation : un champ intact n'affiche rien ; l'erreur apparaît quand on le quitte (ou à l'envoi)
   // et disparaît dès qu'on revient le corriger.
@@ -105,6 +114,8 @@ export const SetupScreen = ({ initial, onStart }: SetupScreenProps) => {
     setSubmitted(true);
     if (errors.some(Boolean)) {
       const firstInvalid = errors.findIndex(Boolean);
+      // Le pseudo à corriger peut être caché par un groupe ouvert.
+      flushSync(() => setOpen(null));
       document.getElementById(`pseudo-${firstInvalid}`)?.focus();
       // Le champ reçoit le focus pour être corrigé, mais son erreur reste lisible.
       setEditing(null);
@@ -150,35 +161,28 @@ export const SetupScreen = ({ initial, onStart }: SetupScreenProps) => {
             const error = shownErrors[id];
             const otherAvatar = players[id === 0 ? 1 : 0].avatar;
             return (
-              <section key={id} className={styles.card} aria-labelledby={`player-${id}-title`}>
-                <div className={styles.cardHead}>
-                  <div className={styles.portrait}>
-                    <Character
-                      key={player.avatar}
-                      avatar={player.avatar}
-                      facing={id === 0 ? 'right' : 'left'}
-                      gesture={portraitGestures[id]}
-                      className={styles.portraitFigure}
-                    />
-                  </div>
-                  <h2 id={`player-${id}-title`} className={styles.cardTitle}>
-                    {id === 0 ? 'Joueur de gauche' : 'Joueur de droite'}
-                  </h2>
+              <section
+                key={id}
+                className={cx(styles.card, open === String(id) && styles.open)}
+                aria-labelledby={`player-${id}-title`}
+              >
+                <div className={styles.portrait}>
+                  <Character
+                    key={player.avatar}
+                    avatar={player.avatar}
+                    facing={id === 0 ? 'right' : 'left'}
+                    gesture={portraitGestures[id]}
+                    className={styles.portraitFigure}
+                  />
                 </div>
 
-                {id === 1 && (
-                  <Segmented
-                    legend="Qui joue ?"
-                    options={KIND_OPTIONS}
-                    value={player.kind}
-                    onChange={changeKind}
-                  />
-                )}
-
-                <div className={styles.field}>
-                  <label htmlFor={`pseudo-${id}`} className={styles.label}>
-                    Pseudo
-                  </label>
+                <div className={cx(styles.field, styles.name)}>
+                  <h2 id={`player-${id}-title`} className={styles.cardTitle}>
+                    <label htmlFor={`pseudo-${id}`}>
+                      {id === 0 ? 'Joueur de\u00a0gauche' : 'Joueur de\u00a0droite'}
+                      <span className="visually-hidden"> : pseudo</span>
+                    </label>
+                  </h2>
                   <input
                     id={`pseudo-${id}`}
                     className={cx(styles.input, error && styles.invalid)}
@@ -199,31 +203,47 @@ export const SetupScreen = ({ initial, onStart }: SetupScreenProps) => {
                   )}
                 </div>
 
-                <AvatarPicker
-                  value={player.avatar}
-                  taken={otherAvatar}
-                  onChange={(avatar) => updatePlayer(id, { avatar })}
-                />
+                <Button
+                  variant="quiet"
+                  className={styles.toggle}
+                  aria-label={id === 0 ? 'Modifier le joueur de gauche' : 'Modifier le joueur de droite'}
+                  {...toggle(id === 0 ? '0' : '1')}
+                >
+                  {open === String(id) ? 'Fermer' : 'Modifier'}
+                </Button>
 
-                {id === 1 && player.kind === 'ai' && (
-                  <Segmented
-                    legend="Niveau de l'ordinateur"
-                    options={DIFFICULTY_OPTIONS}
-                    value={settings.difficulty}
-                    onChange={(difficulty) => updateSettings({ difficulty })}
+                <div id={`reglages-${id}`} className={styles.details}>
+                  {id === 1 && (
+                    <Segmented legend="Qui joue ?" options={KIND_OPTIONS} value={player.kind} onChange={changeKind} />
+                  )}
+                  <AvatarPicker
+                    value={player.avatar}
+                    taken={otherAvatar}
+                    onChange={(avatar) => updatePlayer(id, { avatar })}
                   />
-                )}
+                  {id === 1 && player.kind === 'ai' && (
+                    <Segmented
+                      legend="Niveau de l'ordinateur"
+                      options={DIFFICULTY_OPTIONS}
+                      value={settings.difficulty}
+                      onChange={(difficulty) => updateSettings({ difficulty })}
+                    />
+                  )}
+                </div>
               </section>
             );
           })}
         </div>
 
-        <section className={styles.rules} aria-labelledby="rules-title">
+        <section className={cx(styles.rules, open === 'regles' && styles.open)} aria-labelledby="rules-title">
           <h2 id="rules-title" className={styles.rulesTitle}>
             Règles de la partie
           </h2>
+          <Button variant="quiet" className={styles.toggle} {...toggle('regles')}>
+            {open === 'regles' ? 'Fermer les règles' : 'Changer les règles'}
+          </Button>
 
-          <div className={styles.rulesGrid}>
+          <div id="reglages-regles" className={cx(styles.details, styles.rulesGrid)}>
             <div className={styles.field}>
               <label htmlFor="total-sticks" className={styles.label}>
                 Nombre de bâtonnets : <output htmlFor="total-sticks">{settings.totalSticks}</output>

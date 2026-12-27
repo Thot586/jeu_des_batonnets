@@ -13,6 +13,7 @@ chacun son tour, on tire de 1 à 3 bâtonnets, et celui qui prend le dernier a p
 - Son et vibrations : bruitages de papier synthétisés en direct, vibrations sur Android, un bouton pour tout couper.
 - Score cumulé sur plusieurs manches, avec alternance du joueur qui commence. Après 3 victoires d'affilée, le joueur met des lunettes de soleil, jusqu'à sa prochaine défaite.
 - Jouable à la souris (survol puis clic sur les bâtonnets de son côté de la table, ou sur « Prendre 1, 2, 3 »), au clavier (touches 1 à 4) et au doigt.
+- L'accueil tient sur un écran, du téléphone à l'écran géant : le titre, la règle, les 2 joueurs et « Lancer la partie ». Sur un petit écran, un bouton par groupe ouvre les réglages ; sur un grand écran, tout est ouvert.
 - Responsive mobile first : pensé d'abord pour le téléphone (portrait et paysage), puis la tablette et l'ordinateur, et il s'agrandit en proportion sur les écrans géants (2K, 4K).
 - Accessible : vrais boutons et boutons radio, annonces de tour pour les lecteurs d'écran, focus visible, animations réduites si le système le demande.
 

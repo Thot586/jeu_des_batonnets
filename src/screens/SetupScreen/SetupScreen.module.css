@@ -1,19 +1,25 @@
 /*
- * Mobile first : une seule colonne. Les deux cartes joueurs passent côte à côte
- * à partir de 48em, les réglages sur quatre colonnes à partir de 64em.
+ * L'essentiel tient sur le premier écran : le titre, la règle, les 2 joueurs et « Lancer la partie ».
+ * Fenêtre étroite ou basse : les réglages sont repliés, un bouton par groupe les ouvre.
+ * Fenêtre assez grande : tout est ouvert, sans bouton.
+ * Les cartes d'une même rangée ont la même largeur : minmax(0, 1fr).
  */
 
 .screen {
   width: 100%;
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 2rem var(--gutter) 3rem;
+  padding: clamp(0.5rem, 2vh, 2rem) var(--gutter) 1rem;
 }
 
 .hero {
   display: grid;
-  gap: 0.75rem;
-  margin-bottom: 3.5rem;
+  gap: clamp(0.3rem, 1vh, 0.75rem);
+  margin-bottom: clamp(2.2rem, 7vh, 4rem);
+}
+
+.hero h1 {
+  --fs-display: clamp(2.9rem, min(15vw, 11vh), 6.5rem);
 }
 
 .sentence {
@@ -24,14 +30,23 @@
   max-width: 34em;
   font-size: var(--fs-md);
   font-weight: 500;
+  line-height: 1.3;
   color: var(--c-ink-soft);
   animation: settle calc(var(--frame) * 4) var(--glide-out) both;
   animation-delay: calc(750ms + var(--frame) * 20);
 }
 
-/* La rangée d'aperçu suit le réglage du nombre de bâtonnets. */
+/* La rangée d'aperçu suit le réglage du nombre de bâtonnets. Elle cède sa place dans une fenêtre basse. */
 .hero > :last-child {
+  --stick-h: clamp(2.2rem, 8vh, 4.6rem);
   justify-content: flex-start;
+  padding-top: clamp(0.4rem, 1.5vh, 1.5rem);
+}
+
+@media (max-height: 41em) and (max-width: 59.99em) {
+  .hero > :last-child {
+    display: none;
+  }
 }
 
 /* À l'ouverture, les bâtonnets tombent après le titre ; ensuite, ils réagissent tout de suite au réglage. */
@@ -41,23 +56,36 @@
 
 .form {
   display: grid;
-  gap: 2rem;
+  gap: clamp(0.35rem, 1.2vh, 1.25rem);
 }
 
 .players {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* Un groupe ouvert prend la place des autres : ses réglages se voient sans descendre. */
+.players:has(> .open) {
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 3.5rem 1.25rem;
+}
+
+.players:has(> .open) > .card:not(.open),
+.players:has(> .open) + .rules,
+.players:has(+ .rules.open),
+.screen:has(.players > .open) .hero > :last-child {
+  display: none;
 }
 
 /* Carte de papier blanc, tenue sur le kraft par deux morceaux de ruban adhésif. */
 .card {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 1.25rem;
-  padding: 1.25rem 1.1rem 1.5rem;
+  justify-items: center;
+  gap: 0.35rem 1rem;
+  padding: 0.75rem 0.75rem 0.4rem;
   border-radius: var(--r-card);
   background-color: var(--c-paper);
   background-image: var(--tex-card);
@@ -87,7 +115,8 @@
 }
 
 .card::before {
-  right: 1.2rem;
+  right: 0.6rem;
+  width: 3rem;
   rotate: 6deg;
 }
 
@@ -100,33 +129,53 @@
   background: rgb(63 154 132 / 0.5);
 }
 
-.cardHead {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.85rem;
-}
-
 .portrait {
-  width: 4.5rem;
-  flex: none;
-  margin-top: -3rem;
+  width: clamp(3.75rem, 13vh, 6rem);
+  margin-top: -2.6rem;
 }
 
 .portraitFigure {
   animation: arrive calc(var(--frame) * 4) var(--glide-back);
 }
 
+/* Carte ouverte : le portrait, le nom et « Fermer » sur une rangée, les réglages dessous. */
+.card.open {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.open .portrait {
+  width: 4rem;
+}
+
+.name,
+.details {
+  width: 100%;
+}
+
+.details {
+  display: none;
+  grid-column: 1 / -1;
+}
+
+.open .details {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+}
+
 .cardTitle {
-  padding-bottom: 0.4rem;
   font-family: var(--font-display);
-  font-size: var(--fs-lg);
+  font-size: clamp(1.0625rem, 5cqi, 1.5rem);
   font-weight: 400;
   line-height: 1.1;
 }
 
 .field {
   display: grid;
-  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.4rem;
 }
 
 .label {
@@ -145,7 +194,8 @@
 /* Champ : une bande de papier un peu creusée ; le trait d'encre s'épaissit au focus. */
 .input {
   width: 100%;
-  padding: 0.7rem 0.9rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
   border: 0;
   border-radius: var(--r-control);
   background: var(--c-paper-shade);
@@ -182,9 +232,15 @@
 
 .rules {
   display: grid;
-  gap: 1.1rem;
-  padding-top: 1.5rem;
-  border-top: 0.125rem dashed rgb(var(--c-shadow) / 0.35);
+  justify-items: center;
+}
+
+.rules:not(.open) .rulesTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .rulesTitle {
@@ -194,9 +250,7 @@
 }
 
 .rulesGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.4rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   align-items: start;
 }
 
@@ -275,75 +329,185 @@
   outline-offset: 0.15rem;
 }
 
-/* Sur téléphone, le bouton principal occupe toute la largeur, à portée de pouce. */
+/* Le bouton principal reste à portée de pouce, même quand un réglage est ouvert. */
 .submit {
+  position: sticky;
+  bottom: max(0.5rem, env(safe-area-inset-bottom));
+  z-index: 3;
   display: grid;
 }
 
-@media (min-width: 30em) {
-  .rulesGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.4rem 1.75rem;
-  }
-}
-
-@media (min-width: 48em) {
-  .screen {
-    padding-block: 4rem 4.5rem;
+/* Téléphone couché : le portrait à côté du nom, et « Lancer la partie » à côté des règles. */
+@media (min-width: 36em) {
+  .card:not(.open) {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    padding: 0.75rem 1.1rem;
   }
 
-  .hero {
-    gap: 0.9rem;
-    margin-bottom: 4rem;
-  }
-
-  .lead {
-    font-size: var(--fs-lg);
+  .card:not(.open) .portrait {
+    grid-row: span 2;
   }
 
   .form {
-    gap: 2.5rem;
-  }
-
-  .players {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
   }
 
-  .card {
-    gap: 1.25rem;
-    padding: 1.4rem 1.75rem 1.6rem;
-  }
-
-  .portrait {
-    width: 5.25rem;
-    margin-top: -3.4rem;
-  }
-
-  .cardTitle,
-  .rulesTitle {
-    font-size: var(--fs-xl);
-  }
-
-  .input {
-    padding: 0.75rem 1rem;
-    font-size: var(--fs-lg);
-  }
-
-  .submit {
-    display: flex;
-    justify-content: flex-start;
+  .players,
+  .rules.open,
+  .submit:is(.rules.open + *, .players:has(> .open) ~ *) {
+    grid-column: 1 / -1;
   }
 }
 
-@media (min-width: 64em) {
-  .rulesGrid {
-    grid-template-columns: repeat(4, minmax(0, auto));
-    justify-content: start;
-    gap: 1.4rem 2.5rem;
+@media (min-width: 36em) and (max-height: 30em) {
+  .hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    column-gap: 1.5rem;
+  }
+}
+
+/* Fenêtre large : les bâtonnets passent à côté du titre. */
+@media (min-width: 60em) {
+  .hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 3rem;
+    margin-bottom: clamp(3rem, 13vh, 7rem);
   }
 
-  .range {
-    width: 14rem;
+  .hero h1 {
+    --fs-display: clamp(4rem, 17vh, 7.5rem);
+  }
+
+  .hero > :last-child {
+    --stick-h: clamp(3.5rem, 13vh, 6rem);
+    --slot-pad: clamp(0.08rem, 0.4vw - 0.18rem, 0.22rem);
+    grid-area: 1 / 2 / span 2;
+    align-self: end;
+  }
+
+  .card:not(.open) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .card:not(.open) .portrait {
+    grid-row: auto;
+  }
+
+  .portrait,
+  .open .portrait {
+    width: clamp(5rem, 21vh, 10rem);
+    margin-top: -4rem;
+  }
+
+  .form {
+    row-gap: clamp(0.75rem, 3vh, 2rem);
+  }
+
+  .open .details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+  }
+
+  .rulesGrid > * {
+    min-width: 12rem;
+  }
+
+  .screen:has(.players > .open) .hero > :last-child {
+    display: flex;
+  }
+
+  .submit {
+    justify-self: end;
+    min-width: 18rem;
+  }
+}
+
+/* Fenêtre assez grande : tout est ouvert, sans bouton. */
+@media (min-width: 48em) and (min-height: 73em), (min-width: 75em) and (min-height: 58em) {
+  .hero {
+    margin-bottom: 3rem;
+  }
+
+  .hero h1 {
+    --fs-display: 6rem;
+  }
+
+  .portrait,
+  .open .portrait {
+    width: 6rem;
+    margin-top: -2.6rem;
+  }
+
+  .form {
+    row-gap: 0.9rem;
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .players,
+  .players:has(> .open) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.25rem;
+  }
+
+  .players:has(> .open) > .card:not(.open),
+  .players:has(> .open) + .rules,
+  .players:has(+ .rules.open) {
+    display: grid;
+  }
+
+  .card.open,
+  .card:not(.open) {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.9rem 1rem;
+    padding: 1rem 1.4rem 1.2rem;
+  }
+
+  .details,
+  .open .details {
+    display: grid;
+    gap: 0.9rem;
+    padding: 0;
+  }
+
+  .rules {
+    grid-column: 1 / -1;
+    justify-items: stretch;
+    gap: 0.6rem;
+    padding-top: 0.9rem;
+    border-top: 0.125rem dashed rgb(var(--c-shadow) / 0.35);
+  }
+
+  .rules .rulesTitle,
+  .rules:not(.open) .rulesTitle {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .rules .rulesGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1.25rem;
+  }
+
+  .submit {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+}
+
+@media (min-width: 75em) and (min-height: 58em) {
+  .rules .rulesGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
