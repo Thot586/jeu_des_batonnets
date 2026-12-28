@@ -6,6 +6,7 @@
  */
 
 .screen {
+  container: configuration / inline-size;
   width: 100%;
   max-width: var(--page-max);
   margin: 0 auto;
@@ -14,6 +15,7 @@
 
 .hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(0.3rem, 1vh, 0.75rem);
   margin-bottom: clamp(2.2rem, 7vh, 4rem);
 }
@@ -56,18 +58,29 @@
 
 .form {
   display: grid;
-  gap: clamp(0.35rem, 1.2vh, 1.25rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.75rem, 1.2vh, 1.25rem);
 }
 
 .players {
+  container: joueurs / inline-size;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
   gap: 0.75rem;
 }
 
 /* Un groupe ouvert prend la place des autres : ses réglages se voient sans descendre. */
 .players:has(> .open) {
   grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 35.99em) {
+  @container joueurs (min-width: 17.75rem) {
+    .card:not(.open) {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+  }
 }
 
 .players:has(> .open) > .card:not(.open),
@@ -144,6 +157,23 @@
   align-items: end;
 }
 
+@container joueurs (max-width: 20rem) {
+  .card.open {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .card.open .toggle {
+    grid-column: 1 / -1;
+  }
+}
+
+.card .toggle {
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: 0.5em;
+  overflow-wrap: anywhere;
+}
+
 .open .portrait {
   width: 4rem;
 }
@@ -169,6 +199,7 @@
   font-size: clamp(1.0625rem, 5cqi, 1.5rem);
   font-weight: 400;
   line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .field {
@@ -329,24 +360,28 @@
   outline-offset: 0.15rem;
 }
 
-/* Le bouton principal reste à portée de pouce, même quand un réglage est ouvert. */
+/* L’action suit les réglages sans recouvrir une saisie quand la vue défile. */
 .submit {
-  position: sticky;
-  bottom: max(0.5rem, env(safe-area-inset-bottom));
-  z-index: 3;
   display: grid;
+}
+
+.submit > button {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Téléphone couché : le portrait à côté du nom, et « Lancer la partie » à côté des règles. */
 @media (min-width: 36em) {
-  .card:not(.open) {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: end;
-    padding: 0.75rem 1.1rem;
-  }
+  @container joueurs (min-width: 34rem) {
+    .card:not(.open) {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: end;
+      padding: 0.75rem 1.1rem;
+    }
 
-  .card:not(.open) .portrait {
-    grid-row: span 2;
+    .card:not(.open) .portrait {
+      grid-row: span 2;
+    }
   }
 
   .form {
@@ -362,38 +397,44 @@
 }
 
 @media (min-width: 36em) and (max-height: 30em) {
-  .hero {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: end;
-    column-gap: 1.5rem;
+  @container configuration (min-width: 34rem) {
+    .hero {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: end;
+      column-gap: 1.5rem;
+    }
   }
 }
 
 /* Fenêtre large : les bâtonnets passent à côté du titre. */
 @media (min-width: 60em) {
-  .hero {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 3rem;
-    margin-bottom: clamp(3rem, 13vh, 7rem);
+  @container configuration (min-width: 56rem) {
+    .hero {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 3rem;
+      margin-bottom: clamp(3rem, 13vh, 7rem);
+    }
+
+    .hero h1 {
+      --fs-display: clamp(4rem, 17vh, 7.5rem);
+    }
+
+    .hero > :last-child {
+      --stick-h: clamp(3.5rem, 13vh, 6rem);
+      --slot-pad: clamp(0.08rem, 0.4vw - 0.18rem, 0.22rem);
+      grid-area: 1 / 2 / span 2;
+      align-self: end;
+    }
   }
 
-  .hero h1 {
-    --fs-display: clamp(4rem, 17vh, 7.5rem);
-  }
+  @container joueurs (min-width: 48rem) {
+    .card:not(.open) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
 
-  .hero > :last-child {
-    --stick-h: clamp(3.5rem, 13vh, 6rem);
-    --slot-pad: clamp(0.08rem, 0.4vw - 0.18rem, 0.22rem);
-    grid-area: 1 / 2 / span 2;
-    align-self: end;
-  }
-
-  .card:not(.open) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
-  .card:not(.open) .portrait {
-    grid-row: auto;
+    .card:not(.open) .portrait {
+      grid-row: auto;
+    }
   }
 
   .portrait,
@@ -432,8 +473,10 @@
     margin-bottom: 3rem;
   }
 
-  .hero h1 {
-    --fs-display: 6rem;
+  @container configuration (min-width: 46rem) {
+    .hero h1 {
+      --fs-display: 6rem;
+    }
   }
 
   .portrait,
