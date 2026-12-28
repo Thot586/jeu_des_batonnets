@@ -80,6 +80,10 @@
       grid-row: span 3;
       grid-template-rows: subgrid;
     }
+
+    .card:not(.open) .name {
+      align-content: end;
+    }
   }
 }
 
